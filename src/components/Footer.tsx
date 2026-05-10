@@ -1,6 +1,7 @@
 "use client";
 
-import { Mail, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { Mail, ArrowRight, CheckCircle, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -30,6 +31,34 @@ const social = [
 ];
 
 export default function Footer() {
+  const [newsEmail, setNewsEmail] = useState("");
+  const [newsStatus, setNewsStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [newsError, setNewsError] = useState<string | null>(null);
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsEmail.trim()) return;
+    setNewsStatus("loading");
+    setNewsError(null);
+    console.log("[Footer] Newsletter subscribe:", newsEmail);
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: newsEmail }),
+      });
+      const data = await res.json();
+      console.log("[Footer] Newsletter response:", res.status, data);
+      if (!res.ok) throw new Error(data.error ?? "Failed to subscribe.");
+      setNewsStatus("success");
+      setNewsEmail("");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "An error occurred.";
+      console.error("[Footer] Newsletter error:", msg);
+      setNewsError(msg);
+      setNewsStatus("error");
+    }
+  };
   return (
     <footer className="relative border-t border-white/5 bg-[#030712]">
       {/* Top glow line */}
@@ -131,11 +160,11 @@ export default function Footer() {
             </h4>
             <div className="space-y-3 mb-6">
               <a
-                href="mailto:hello@baetecsolutions.com"
+                href="mailto:info@baetecsolutions.com"
                 className="flex items-center gap-2 text-sm text-white/40 hover:text-[#b7ff00] transition-colors duration-200"
               >
                 <Mail size={14} />
-                hello@baetecsolutions.com
+                info@baetecsolutions.com
               </a>
             </div>
 
@@ -143,16 +172,35 @@ export default function Footer() {
               <p className="text-xs text-white/30 mb-3">
                 Stay updated with automation insights
               </p>
-              <div className="flex gap-2">
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  className="flex-1 px-3 py-2 bg-white/3 border border-white/8 rounded-lg text-white text-xs placeholder:text-white/15 focus:outline-none focus:border-[#b7ff00]/30 transition-colors min-w-0"
-                />
-                <button className="px-3 py-2 bg-[#b7ff00] text-[#030712] rounded-lg font-bold text-xs hover:bg-[#caff3d] transition-colors flex-shrink-0">
-                  Join
-                </button>
-              </div>
+              {newsStatus === "success" ? (
+                <div className="flex items-center gap-2 text-[#b7ff00] text-xs py-1">
+                  <CheckCircle size={14} />
+                  Subscribed! Check your inbox.
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit}>
+                  <div className="flex gap-2">
+                    <input
+                      type="email"
+                      required
+                      value={newsEmail}
+                      onChange={(e) => { setNewsEmail(e.target.value); setNewsError(null); }}
+                      placeholder="your@email.com"
+                      className="flex-1 px-3 py-2 bg-white/3 border border-white/8 rounded-lg text-white text-xs placeholder:text-white/15 focus:outline-none focus:border-[#b7ff00]/30 transition-colors min-w-0"
+                    />
+                    <button
+                      type="submit"
+                      disabled={newsStatus === "loading"}
+                      className="px-3 py-2 bg-[#b7ff00] text-[#030712] rounded-lg font-bold text-xs hover:bg-[#caff3d] transition-colors flex-shrink-0 disabled:opacity-60 flex items-center gap-1"
+                    >
+                      {newsStatus === "loading" ? <Loader2 size={12} className="animate-spin" /> : "Join"}
+                    </button>
+                  </div>
+                  {newsError && (
+                    <p className="text-red-400 text-xs mt-2">{newsError}</p>
+                  )}
+                </form>
+              )}
             </div>
           </div>
         </div>

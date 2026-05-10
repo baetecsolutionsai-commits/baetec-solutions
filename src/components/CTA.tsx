@@ -59,7 +59,7 @@ export default function CTA() {
                 Schedule Consultation
               </a>
               <a
-                href="mailto:hello@baetecsolutions.com"
+                href="mailto:info@baetecsolutions.com"
                 className="btn-secondary text-base px-8 py-4"
               >
                 Contact Us

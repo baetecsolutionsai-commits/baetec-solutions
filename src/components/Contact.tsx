@@ -2,21 +2,76 @@
 
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { Mail, MapPin, Clock, Send, CheckCircle } from "lucide-react";
+import { Mail, MapPin, Clock, Send, CheckCircle, AlertCircle } from "lucide-react";
+
+interface FormData {
+  name: string;
+  email: string;
+  company: string;
+  service: string;
+  message: string;
+}
+
+const INITIAL_FORM: FormData = {
+  name: "",
+  email: "",
+  company: "",
+  service: "",
+  message: "",
+};
 
 export default function Contact() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  const [formData, setFormData] = useState<FormData>(INITIAL_FORM);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (error) setError(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    setError(null);
+
+    console.log("[Contact] Submitting form:", {
+      name: formData.name,
+      email: formData.email,
+      company: formData.company,
+      service: formData.service,
+    });
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      console.log("[Contact] API response:", res.status, data);
+
+      if (!res.ok) {
+        throw new Error(data.error ?? "Something went wrong. Please try again.");
+      }
+
+      console.log("[Contact] Submission successful");
       setSubmitted(true);
-    }, 1500);
+      setFormData(INITIAL_FORM);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "An unexpected error occurred.";
+      console.error("[Contact] Submission error:", msg);
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -35,11 +90,11 @@ export default function Contact() {
               Get In Touch
             </span>
             <h2 className="text-4xl lg:text-5xl font-bold text-white leading-tight mb-5">
-              Let's build something{" "}
+              Let&apos;s build something{" "}
               <span className="gradient-text">great together</span>
             </h2>
             <p className="text-white/40 text-lg leading-relaxed mb-10">
-              Tell us about your project, your current challenges, and what you're trying to automate. We'll get back to you with a clear plan and honest assessment.
+              Tell us about your project, your current challenges, and what you&apos;re trying to automate. We&apos;ll get back to you with a clear plan and honest assessment.
             </p>
 
             {/* Contact details */}
@@ -48,8 +103,8 @@ export default function Contact() {
                 {
                   icon: Mail,
                   label: "Email us",
-                  value: "hello@baetecsolutions.com",
-                  href: "mailto:hello@baetecsolutions.com",
+                  value: "info@baetecsolutions.com",
+                  href: "mailto:info@baetecsolutions.com",
                 },
                 {
                   icon: MapPin,
@@ -114,10 +169,16 @@ export default function Contact() {
                   className="flex flex-col items-center text-center py-12"
                 >
                   <CheckCircle size={48} className="text-[#b7ff00] mb-4" />
-                  <h3 className="text-xl font-bold text-white mb-2">Message Received!</h3>
-                  <p className="text-white/40 text-sm max-w-xs">
-                    Thanks for reaching out. We'll review your project and get back to you within 24 hours.
+                  <h3 className="text-xl font-bold text-white mb-2">Message Sent!</h3>
+                  <p className="text-white/40 text-sm max-w-xs mb-6">
+                    Thanks for reaching out. We&apos;ve received your message and sent a confirmation to your inbox. We&apos;ll respond within 24 business hours.
                   </p>
+                  <button
+                    onClick={() => setSubmitted(false)}
+                    className="text-xs text-white/30 hover:text-white/60 transition-colors underline underline-offset-2"
+                  >
+                    Send another message
+                  </button>
                 </motion.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
@@ -128,7 +189,10 @@ export default function Contact() {
                       </label>
                       <input
                         type="text"
+                        name="name"
                         required
+                        value={formData.name}
+                        onChange={handleChange}
                         placeholder="John Smith"
                         className="w-full px-4 py-3 bg-white/3 border border-white/8 rounded-xl text-white text-sm placeholder:text-white/15 focus:outline-none focus:border-[#b7ff00]/40 focus:bg-[#b7ff00]/3 transition-all duration-200"
                       />
@@ -139,7 +203,10 @@ export default function Contact() {
                       </label>
                       <input
                         type="email"
+                        name="email"
                         required
+                        value={formData.email}
+                        onChange={handleChange}
                         placeholder="john@company.com"
                         className="w-full px-4 py-3 bg-white/3 border border-white/8 rounded-xl text-white text-sm placeholder:text-white/15 focus:outline-none focus:border-[#b7ff00]/40 focus:bg-[#b7ff00]/3 transition-all duration-200"
                       />
@@ -152,6 +219,9 @@ export default function Contact() {
                     </label>
                     <input
                       type="text"
+                      name="company"
+                      value={formData.company}
+                      onChange={handleChange}
                       placeholder="Your Company Inc."
                       className="w-full px-4 py-3 bg-white/3 border border-white/8 rounded-xl text-white text-sm placeholder:text-white/15 focus:outline-none focus:border-[#b7ff00]/40 focus:bg-[#b7ff00]/3 transition-all duration-200"
                     />
@@ -161,11 +231,16 @@ export default function Contact() {
                     <label className="block text-xs text-white/30 mb-2 font-medium uppercase tracking-wider">
                       Service Needed
                     </label>
-                    <select className="w-full px-4 py-3 bg-white/3 border border-white/8 rounded-xl text-white/70 text-sm focus:outline-none focus:border-[#b7ff00]/40 transition-all duration-200 appearance-none">
+                    <select
+                      name="service"
+                      value={formData.service}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 bg-white/3 border border-white/8 rounded-xl text-white/70 text-sm focus:outline-none focus:border-[#b7ff00]/40 transition-all duration-200 appearance-none"
+                    >
                       <option value="" className="bg-[#0d1117]">Select a service...</option>
                       <option className="bg-[#0d1117]">Workflow Automation</option>
                       <option className="bg-[#0d1117]">API Integrations</option>
-                      <option className="bg-[#0d1117]">Dashboards & Reporting</option>
+                      <option className="bg-[#0d1117]">Dashboards &amp; Reporting</option>
                       <option className="bg-[#0d1117]">Web Scraping</option>
                       <option className="bg-[#0d1117]">CRM Automation</option>
                       <option className="bg-[#0d1117]">AI Chatbots</option>
@@ -180,12 +255,27 @@ export default function Contact() {
                       Project Details *
                     </label>
                     <textarea
+                      name="message"
                       required
                       rows={4}
+                      value={formData.message}
+                      onChange={handleChange}
                       placeholder="Describe what you're trying to automate, your current challenges, and any specific requirements..."
                       className="w-full px-4 py-3 bg-white/3 border border-white/8 rounded-xl text-white text-sm placeholder:text-white/15 focus:outline-none focus:border-[#b7ff00]/40 focus:bg-[#b7ff00]/3 transition-all duration-200 resize-none"
                     />
                   </div>
+
+                  {/* Error message */}
+                  {error && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-start gap-3 px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl"
+                    >
+                      <AlertCircle size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
+                      <p className="text-red-400 text-sm">{error}</p>
+                    </motion.div>
+                  )}
 
                   <button
                     type="submit"
