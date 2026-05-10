@@ -164,18 +164,89 @@ export default function Contact() {
 
               {submitted ? (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
+                  initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center text-center py-12"
+                  transition={{ duration: 0.4 }}
+                  className="flex flex-col items-center text-center py-8"
                 >
-                  <CheckCircle size={48} className="text-[#b7ff00] mb-4" />
-                  <h3 className="text-xl font-bold text-white mb-2">Message Sent!</h3>
-                  <p className="text-white/40 text-sm max-w-xs mb-6">
-                    Thanks for reaching out. We&apos;ve received your message and sent a confirmation to your inbox. We&apos;ll respond within 24 business hours.
+                  {/* ── Confirmation header ── */}
+                  <motion.div
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                    className="w-16 h-16 rounded-full bg-[#b7ff00]/15 border-2 border-[#b7ff00]/60 flex items-center justify-center mb-4 shadow-[0_0_32px_rgba(183,255,0,0.35)]"
+                  >
+                    <CheckCircle size={32} className="text-[#b7ff00]" />
+                  </motion.div>
+
+                  <h3 className="text-2xl font-bold text-white mb-1">Message Sent!</h3>
+                  <p className="text-white/40 text-sm mb-6">
+                    Your inquiry has been delivered to BaeTec Solutions.
                   </p>
+
+                  {/* ── HIGH-VISIBILITY inbox warning ── */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.25, duration: 0.45 }}
+                    className="w-full rounded-2xl border-2 border-[#b7ff00] bg-[#b7ff00]/8 shadow-[0_0_40px_rgba(183,255,0,0.22)] p-5 mb-5 text-left"
+                  >
+                    {/* warning header row */}
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-[#b7ff00]/20 border border-[#b7ff00]/50 flex items-center justify-center flex-shrink-0">
+                        <Mail size={20} className="text-[#b7ff00]" />
+                      </div>
+                      <div>
+                        <p className="text-[#b7ff00] text-xs font-black uppercase tracking-[.15em] leading-none mb-0.5">
+                          Important
+                        </p>
+                        <p className="text-white font-black text-lg leading-tight">
+                          Check ALL your inbox folders
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* folder checklist */}
+                    <div className="space-y-2.5 mb-4">
+                      {[
+                        { label: "Primary Inbox", note: "check here first" },
+                        { label: "Promotions", note: "Gmail often filters here" },
+                        { label: "Spam / Junk", note: "mark as Not Spam if found" },
+                      ].map(({ label, note }) => (
+                        <div key={label} className="flex items-center gap-3">
+                          <div className="w-5 h-5 rounded-md bg-[#b7ff00]/20 border border-[#b7ff00]/40 flex items-center justify-center flex-shrink-0">
+                            <div className="w-2 h-2 rounded-full bg-[#b7ff00]" />
+                          </div>
+                          <span className="text-white font-bold text-sm">{label}</span>
+                          <span className="text-white/35 text-xs">— {note}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* timing note */}
+                    <p className="text-white/55 text-sm leading-relaxed border-t border-[#b7ff00]/15 pt-4">
+                      If you do not see our confirmation email within{" "}
+                      <span className="text-white font-semibold">1–2 minutes</span>, please
+                      check the folders above before contacting us.
+                    </p>
+                  </motion.div>
+
+                  {/* ── Follow-up promise ── */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4, duration: 0.4 }}
+                    className="w-full rounded-xl bg-white/3 border border-white/8 px-5 py-4 text-left mb-6"
+                  >
+                    <p className="text-white/70 text-sm leading-relaxed">
+                      <span className="text-white font-semibold">Our team will contact you shortly</span>{" "}
+                      using the email address you provided.
+                    </p>
+                  </motion.div>
+
                   <button
                     onClick={() => setSubmitted(false)}
-                    className="text-xs text-white/30 hover:text-white/60 transition-colors underline underline-offset-2"
+                    className="text-xs text-white/25 hover:text-white/50 transition-colors underline underline-offset-2"
                   >
                     Send another message
                   </button>
